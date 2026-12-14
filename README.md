@@ -99,10 +99,10 @@ Dustbiner never connects to the internet: no telemetry, no accounts, no ads. It 
 
 ## ✦ Download
 
-| | File | What it is |
-| --- | --- | --- |
-| ⬇️ | [**Dustbiner-Setup.exe**](https://github.com/0x-caramel/dustbiner/releases/latest/download/Dustbiner-Setup.exe) | **Recommended.** Installs just for you by default (no admin rights needed), adds Start menu and desktop shortcuts, uninstalls from Windows Settings. |
-| ⚡ | [**Dustbiner-Portable.exe**](https://github.com/0x-caramel/dustbiner/releases/latest/download/Dustbiner-Portable.exe) | A single file, nothing to install: run it from anywhere, even a USB stick. |
+- ⬇️ **[Dustbiner-Setup.exe](https://github.com/0x-caramel/dustbiner/releases/latest/download/Dustbiner-Setup.exe)** · *recommended*  
+  Installs just for you by default (no admin rights needed), adds Start menu and desktop shortcuts, uninstalls from Windows Settings.
+- ⚡ **[Dustbiner-Portable.exe](https://github.com/0x-caramel/dustbiner/releases/latest/download/Dustbiner-Portable.exe)**  
+  A single file, nothing to install: run it from anywhere, even a USB stick.
 
 **Requirements:** Windows 10 or 11, 64-bit. All releases are on the [releases page](https://github.com/0x-caramel/dustbiner/releases).
 
