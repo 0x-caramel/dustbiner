@@ -1,0 +1,16 @@
+# dependencies and build output
+node_modules/
+dist/
+bin/
+
+# local shortcuts and editor/tool settings
+*.lnk
+.claude/
+.vscode/
+.idea/
+
+# OS files and logs
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.log

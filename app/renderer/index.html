@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file: blob:; media-src 'self' file: blob:; font-src 'self'; connect-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dustbiner</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="is-home">
+  <canvas id="universe" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="titlebar">
+    <button class="brand" id="brand" data-i18n-title="tb.home" title="Back to start"><span class="brand-orb"></span><span>DUSTBINER</span></button>
+    <div class="tb-center">
+      <div class="tb-root" id="tb-root"><svg class="i"><use href="#i-drive"/></svg><span></span></div>
+      <div class="tb-stats" id="tb-stats"></div>
+    </div>
+    <div class="tb-actions">
+      <button class="tb-btn" id="tb-recycle" data-i18n-title="tb.recycleTitle" title="Windows Recycle Bin"><svg class="i"><use href="#i-trash"/></svg><span id="tb-recycle-label" data-i18n="tb.recycle">Recycle Bin</span></button>
+      <button class="tb-btn" id="tb-rescan"><svg class="i"><use href="#i-refresh"/></svg><span data-i18n="tb.rescan">Rescan</span></button>
+      <button class="tb-btn hot" id="tb-new"><svg class="i"><use href="#i-spiral"/></svg><span data-i18n="tb.newScan">New scan</span></button>
+    </div>
+    <button class="tb-lang" id="tb-lang" data-i18n-title="lang.title" title="Language" aria-haspopup="menu"><svg class="i"><use href="#i-net"/></svg><span id="tb-lang-code">EN</span><svg class="i tb-lang-chev"><use href="#i-chev"/></svg></button>
+    <div class="tb-spacer"></div>
+  </header>
+
+  <!-- ============================================================ HOME -->
+  <section class="screen" id="home">
+    <div class="home-col">
+      <div class="kicker"><span class="pulse"></span><span data-i18n="home.kicker">Disk space analyzer</span></div>
+      <h1 class="hero"><span class="line"><span class="hero-a">DUST</span></span><span class="line"><span class="hero-b">BINER</span></span></h1>
+      <p class="tagline" data-i18n-html="home.tagline">Find out which files are <em>eating your disk</em>.<br>Then make them vanish into the black hole.</p>
+      <div class="drives-wrap">
+        <div class="label-mono" data-i18n="home.choose">Choose what to scan</div>
+        <div class="drives" id="drives">
+          <div class="drive skeleton"></div><div class="drive skeleton"></div>
+        </div>
+        <div class="home-actions">
+          <button class="btn ghost" id="pick-folder"><svg class="i"><use href="#i-folder"/></svg><span data-i18n="home.pickFolder">Choose a folder…</span></button>
+          <span class="admin-hint" id="admin-hint"></span>
+          <button class="btn ghost small back-results" id="back-results" hidden><svg class="i"><use href="#i-spiral"/></svg><span data-i18n="home.backResults">Back to results</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="home-hole" id="home-hole">
+      <div class="hole-caption" id="hole-caption"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================ SCAN -->
+  <section class="screen" id="scan">
+    <div class="scan-left">
+      <div class="stat"><span class="label-mono" data-i18n="scan.files">Files</span><div class="stat-v" id="st-files">0</div></div>
+      <div class="stat"><span class="label-mono" data-i18n="scan.folders">Folders</span><div class="stat-v" id="st-dirs">0</div></div>
+      <div class="stat"><span class="label-mono" data-i18n="scan.speed">Speed</span><div class="stat-v" id="st-speed">0</div></div>
+      <div class="stat"><span class="label-mono" data-i18n="scan.time">Time</span><div class="stat-v" id="st-time">0</div></div>
+    </div>
+    <div class="scan-center" id="scan-hole"><div class="scan-pct" id="scan-pct"></div></div>
+    <div class="scan-right">
+      <div class="label-mono" data-i18n="scan.giants">Giants spotted</div>
+      <ol class="live-list" id="live-list"></ol>
+    </div>
+    <div class="scan-bottom">
+      <div class="scan-bytes" id="scan-bytes">0<small>B</small></div>
+      <div class="scan-path" id="scan-path"></div>
+      <button class="btn ghost small" id="scan-cancel"><svg class="i"><use href="#i-x"/></svg><span data-i18n="scan.cancel">Stop</span></button>
+    </div>
+  </section>
+
+  <!-- ============================================================ RESULTS -->
+  <section class="screen" id="results">
+    <div class="stage" id="stage">
+      <div class="stage-head">
+        <nav class="crumbs" id="crumbs"></nav>
+        <div class="focus-size"><div class="big" id="focus-big">0</div><div class="meta" id="focus-meta"></div><button class="ibtn" id="focus-reveal" data-i18n-title="act.reveal" title="Show in File Explorer"><svg class="i"><use href="#i-reveal"/></svg></button></div>
+        <div class="galaxy-hint" data-i18n-html="res.hint"></div>
+      </div>
+      <div class="galaxy" id="galaxy">
+        <canvas id="galaxy-glow"></canvas>
+        <canvas id="galaxy-canvas"></canvas>
+      </div>
+      <div class="inspector empty" id="inspector"></div>
+    </div>
+    <aside class="panel" id="panel">
+      <div class="panel-head">
+        <div class="panel-row">
+          <div class="tabs" id="tabs">
+            <button data-tab="giants" class="on" data-i18n="res.tabGiants">The Giants</button>
+            <button data-tab="folder" data-i18n="res.tabFolder">This folder</button>
+          </div>
+          <div class="panel-count" id="panel-count"></div>
+        </div>
+        <div class="dna" id="dna"></div>
+        <div class="chips" id="chips"></div>
+        <div class="tools">
+          <label class="search"><svg class="i"><use href="#i-search"/></svg><input id="search" data-i18n-ph="res.search" placeholder="Search by name or path…" spellcheck="false" autocomplete="off"></label>
+          <button class="toggle" id="t-old" data-i18n-title="res.oldTitle" title="Only files not modified in over a year"><svg class="i"><use href="#i-clock"/></svg><span data-i18n="res.old">Old</span></button>
+          <button class="toggle" id="t-hide" data-i18n-title="res.lockedTitle" title="Hide protected system files"><svg class="i"><use href="#i-lock"/></svg><span data-i18n="res.locked">Protected</span></button>
+        </div>
+      </div>
+      <div class="list" id="list"><div class="list-inner" id="list-inner"></div></div>
+    </aside>
+  </section>
+
+  <div class="dock" id="dock">
+    <div class="dock-info"><div class="dock-size" id="dock-size">0</div><div class="dock-count" id="dock-count"></div></div>
+    <button class="ibtn dock-clear" id="dock-clear" data-i18n-title="dock.clear" title="Clear selection"><svg class="i"><use href="#i-x"/></svg></button>
+    <button class="btn-dust" id="dock-go"><svg class="i"><use href="#i-spiral"/></svg><span data-i18n="dock.go">Pulverize</span></button>
+  </div>
+
+  <div class="drop-hint" aria-hidden="true"><div><svg class="i"><use href="#i-spiral"/></svg><b data-i18n="drop.title">Drop to scan</b><span data-i18n="drop.text">Folder or file: everything inside gets analyzed</span></div></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="tooltip" id="tooltip"></div>
+  <div class="menu" id="menu" role="menu"></div>
+  <div class="modal-root" id="modal-root"></div>
+  <div class="toasts" id="toasts"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 15.5-5.5-5.5L5 20"/></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9M10 13h4"/></symbol>
+    <symbol id="i-disk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9M12 6.5A5.5 5.5 0 0 1 17.5 12"/></symbol>
+    <symbol id="i-ai" viewBox="0 0 24 24"><path d="M12 3.5 13.8 9a2 2 0 0 0 1.2 1.2l5.5 1.8-5.5 1.8a2 2 0 0 0-1.2 1.2L12 20.5 10.2 15a2 2 0 0 0-1.2-1.2L3.5 12 9 10.2A2 2 0 0 0 10.2 9z"/><path d="M19 3v3M17.5 4.5h3"/></symbol>
+    <symbol id="i-app" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M6.5 6.5h.01M9 6.5h.01"/><path d="m9.5 13 2.5 2.5 4-4"/></symbol>
+    <symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8.5h10a4 4 0 0 1 4 4.2l-.3 3a2.6 2.6 0 0 1-4.6 1.4L14.8 15H9.2l-1.3 2.1a2.6 2.6 0 0 1-4.6-1.4l-.3-3a4 4 0 0 1 4-4.2z"/><path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17 13.5h.01"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
+    <symbol id="i-system" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/></symbol>
+    <symbol id="i-other" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.3 2.6 17.6A2 2 0 0 0 4.3 20.6h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5M12 17.2h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.3 1 2.1V16h5.2v-.1c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A1.5 1.5 0 0 0 8.5 21h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></symbol>
+    <symbol id="i-reveal" viewBox="0 0 24 24"><path d="M3 16.5v-9A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v1.5"/><path d="M3 16.5A2.5 2.5 0 0 0 5.5 19H11"/><circle cx="16.5" cy="16" r="3"/><path d="m21 20.5-2.3-2.3"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></symbol>
+    <symbol id="i-enter" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M21 12h-2M12 21v-2M3 12h2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M5 13 7.4 5.6A2.2 2.2 0 0 1 9.5 4h5a2.2 2.2 0 0 1 2.1 1.6L19 13"/><path d="M16.5 16.5h.01M13.5 16.5h.01"/></symbol>
+    <symbol id="i-usb" viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="12" rx="3"/><path d="M9 9V3h6v6M10.5 5.5h.01M13.5 5.5h.01"/></symbol>
+    <symbol id="i-net" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8.2 7 9.5 4-1.3 7-5.1 7-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-spiral" viewBox="0 0 24 24"><path d="M10.5 12a1.5 1.5 0 0 1 3 0 3 3 0 0 1-6 0 4.5 4.5 0 0 1 9 0 6 6 0 0 1-12 0 7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-select" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 5-5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-blank" viewBox="0 0 24 24"></symbol>
+  </svg>
+
+  <script src="../shared/i18n.js"></script>
+  <script src="../shared/locales/en.js"></script>
+  <script src="../shared/locales/it.js"></script>
+  <script src="../shared/locales/es.js"></script>
+  <script src="../shared/locales/fr.js"></script>
+  <script src="../shared/locales/de.js"></script>
+  <script src="../shared/locales/pt.js"></script>
+  <script src="../shared/locales/zh.js"></script>
+  <script src="../shared/knowledge.js"></script>
+  <script src="../shared/scantree.js"></script>
+  <script src="js/format.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/universe.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/galaxy.js"></script>
+  <script src="js/vlist.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

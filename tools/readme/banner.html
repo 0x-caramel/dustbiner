@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- README hero banner, rendered by tools/readme/shots.js with the app's own WebGL black hole. -->
+  <title>Dustbiner banner</title>
+  <link rel="stylesheet" href="../../app/renderer/css/app.css">
+  <style>
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #03040a; }
+    .wrap { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; padding-left: 104px; }
+    .kicker { font-size: 13px; letter-spacing: .34em; }
+    .hero { margin: 26px 0 26px; font-size: 176px; line-height: .84; }
+    .hero .line > span { opacity: 1; animation: none; }
+    .hero-b { filter: drop-shadow(0 0 40px rgba(255, 80, 80, .35)); }
+    .tagline { opacity: 1; animation: none; font-size: 25px; max-width: 640px; margin: 0; line-height: 1.5; }
+    .pills { display: flex; gap: 10px; margin-top: 30px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 9px; height: 38px; padding: 0 16px; border-radius: 99px;
+      font: 500 13px var(--font-mono); letter-spacing: .06em; color: var(--ink-1);
+      background: rgba(255, 255, 255, .045); border: 1px solid var(--line-2); backdrop-filter: blur(12px);
+    }
+    .pill b { color: var(--ink-0); font-weight: 600; }
+    .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
+  </style>
+</head>
+<body class="is-home">
+  <canvas id="universe"></canvas>
+  <div class="grain"></div>
+  <canvas id="fx"></canvas>
+  <div class="wrap">
+    <div class="kicker"><span class="pulse"></span>Disk space analyzer for Windows</div>
+    <h1 class="hero"><span class="line"><span class="hero-a">DUST</span></span><span class="line"><span class="hero-b">BINER</span></span></h1>
+    <p class="tagline">Find out which files are <em>eating your disk</em>.<br>Then make them vanish into the black hole.</p>
+    <div class="pills">
+      <span class="pill" style="--c:#ff8a3d"><i></i><b>300k</b> files/s</span>
+      <span class="pill" style="--c:#2ff3c8"><i></i><b>7</b> languages</span>
+      <span class="pill" style="--c:#b48cff"><i></i>free &amp; <b>open source</b></span>
+    </div>
+  </div>
+
+  <script src="../../app/shared/i18n.js"></script>
+  <script src="../../app/shared/locales/en.js"></script>
+  <script src="../../app/shared/knowledge.js"></script>
+  <script src="../../app/renderer/js/format.js"></script>
+  <script src="../../app/renderer/js/universe.js"></script>
+  <script src="../../app/renderer/js/fx.js"></script>
+  <script>
+    // Static scene: the hole on the right, a few file names spiralling in. window.ready() renders N seconds.
+    (function () {
+      const W = innerWidth, H = innerHeight;
+      Universe.init(document.getElementById('universe'));
+      // full-resolution shader for print quality
+      Universe.scale = 1;
+      const k = window.devicePixelRatio || 1;
+      Universe.canvas.width = Math.round(W * k); Universe.canvas.height = Math.round(H * k);
+      Universe.setMode({ spin: 0.55, heat: 0.8, intensity: 1, horizon: 0.34 });
+      Universe.setHole(W * 0.735, H * 0.5, H * 0.43, true);
+      FX.init(document.getElementById('fx'));
+      FX.setMode('home');
+      const names = ['Wedding film (4K).mov', 'llama-3.3-70b.Q4_K_M.gguf', 'docker_data.vhdx', 'phone_backup_2022.zip', 'Textures.pak', 'final_render_v3.mp4', 'ubuntu-24.04.iso'];
+      let i = 0;
+      window.ready = function (seconds) {
+        return new Promise((resolve) => {
+          const steps = Math.round(seconds * 60);
+          let n = 0;
+          (function tick() {
+            for (let s = 0; s < 4 && n < steps; s++, n++) {
+              if (n % 40 === 0 && i < names.length * 3) FX.text(names[i++ % names.length]);
+              Universe.frame(1 / 60);
+              FX.frame(1 / 60);
+            }
+            if (n < steps) requestAnimationFrame(tick); else requestAnimationFrame(() => resolve(true));
+          })();
+        });
+      };
+    })();
+  </script>
+</body>
+</html>

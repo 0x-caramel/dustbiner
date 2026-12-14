@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- README download buttons (transparent PNG), rendered by tools/readme/shots.js -->
+  <title>Dustbiner button</title>
+  <style>
+    @font-face { font-family: 'Unbounded'; src: url('../../app/renderer/fonts/unbounded.woff2') format('woff2'); font-weight: 200 900; }
+    @font-face { font-family: 'Geist Mono'; src: url('../../app/renderer/fonts/geist-mono.woff2') format('woff2'); font-weight: 100 900; }
+    html, body { margin: 0; background: transparent; overflow: hidden; }
+    body { width: 100vw; height: 100vh; display: grid; place-items: center; }
+    .b {
+      display: inline-flex; align-items: center; gap: 16px; height: 68px; padding: 0 30px 0 24px; border-radius: 22px;
+      font: 700 17px/1 'Unbounded', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #fff; white-space: nowrap;
+    }
+    .b svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .b small { display: block; margin-top: 7px; font: 500 11px/1 'Geist Mono', monospace; letter-spacing: .14em; opacity: .78; }
+    .primary {
+      background: linear-gradient(100deg, #ffb35c, #ff5a3d 40%, #ff2e63 75%, #b93dff);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -2px 0 rgba(0, 0, 0, .12);
+    }
+    .ghost { color: #f5f2ff; background: #14132a; box-shadow: inset 0 0 0 1.5px rgba(255, 150, 110, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
+    .ghost svg { color: #ffb37a; }
+  </style>
+</head>
+<body>
+  <div id="btn"></div>
+  <script>
+    const kind = new URLSearchParams(location.search).get('kind');
+    const down = '<svg viewBox="0 0 24 24"><path d="M12 4v11M6.5 10.5 12 16l5.5-5.5M5 20h14"/></svg>';
+    const bolt = '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>';
+    document.getElementById('btn').outerHTML = kind === 'portable'
+      ? '<div class="b ghost">' + bolt + '<div>Portable<small>NO INSTALL NEEDED</small></div></div>'
+      : '<div class="b primary">' + down + '<div>Download for Windows<small>INSTALLER · WINDOWS 10 / 11 · 64-BIT</small></div></div>';
+  </script>
+</body>
+</html>

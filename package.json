@@ -1,0 +1,125 @@
+{
+  "name": "dustbiner",
+  "productName": "Dustbiner",
+  "version": "1.0.0",
+  "description": "Find the files eating your disk and make them vanish into a black hole. A blazing-fast disk space analyzer for Windows.",
+  "main": "app/main/main.js",
+  "private": true,
+  "license": "MIT",
+  "author": {
+    "name": "0x-caramel",
+    "url": "https://github.com/0x-caramel"
+  },
+  "homepage": "https://github.com/0x-caramel/dustbiner#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0x-caramel/dustbiner.git"
+  },
+  "bugs": {
+    "url": "https://github.com/0x-caramel/dustbiner/issues"
+  },
+  "keywords": [
+    "disk-space",
+    "disk-usage",
+    "disk-analyzer",
+    "storage",
+    "cleanup",
+    "windows",
+    "electron",
+    "webgl",
+    "black-hole"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "build:native": "node tools/build-native.js",
+    "postinstall": "node tools/build-native.js",
+    "dist": "node tools/build-native.js && electron-builder --win --x64",
+    "pack": "node tools/build-native.js && electron-builder --win --x64 --dir",
+    "fonts": "node tools/copy-fonts.js",
+    "icon": "node tools/make-icon.js",
+    "shortcut": "node tools/make-shortcut.js",
+    "preview": "node tools/preview-server.js",
+    "selftest": "node tools/selftest.js",
+    "readme:images": "electron tools/readme/shots.js && node tools/readme/icons.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "@fontsource-variable/unbounded": "^5.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.dustbiner.app",
+    "productName": "Dustbiner",
+    "copyright": "Copyright (c) 2026 0x-caramel",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "app/**/*",
+      "assets/icon.ico",
+      "assets/icon.png",
+      "package.json",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "bin/dustscan.exe",
+        "to": "bin/dustscan.exe"
+      },
+      {
+        "from": "native/dustscan.cs",
+        "to": "native/dustscan.cs"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "legalTrademarks": "Dustbiner"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dustbiner",
+      "runAfterFinish": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "uninstallDisplayName": "Dustbiner",
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "en_US",
+        "it_IT",
+        "es_ES",
+        "fr_FR",
+        "de_DE",
+        "pt_BR",
+        "zh_CN"
+      ],
+      "artifactName": "Dustbiner-Setup.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Dustbiner-Portable.${ext}"
+    }
+  }
+}
